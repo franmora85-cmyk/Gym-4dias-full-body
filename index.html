@@ -111,8 +111,8 @@ var DAYS=[
 var DEF={};Object.keys(EX).forEach(function(i){DEF[i]={s:EX[i].s,r:EX[i].r}});
 function split(){return S.sess&&S.sess.mode==='split'}
 function nextDay(){var w=new Date().getDay();if(w===3||w===6)return 4;var k=dk(),ks=Object.keys(S.meta||{}).filter(function(x){return S.meta[x].day!=null&&S.meta[x].day<4}).sort();if(!ks.length)return 0;var l=ks[ks.length-1];return (S.meta[l].day+(l===k?0:1))%4}
-function tune(){Object.keys(DEF).forEach(function(i){EX[i].s=DEF[i].s;EX[i].r=DEF[i].r});applyCfg();if(split()){DAYS[S.sess.day].l.split(' ').forEach(function(t){var a=t.split(':'),x=EX[a[0]];if(!x.t){x.s=+a[1]||(a[0]==='peck'?2:3);x.r=12}})}}
-function today(){var a=split()?DAYS[S.sess.day].l.split(' ').map(function(t){return t.split(':')[0]}):ROUTINE.slice();if(S.neck)a=a.filter(function(i){return ['hom','lat','crunch'].indexOf(i)<0});return a}
+function tune(){Object.keys(DEF).forEach(function(i){EX[i].s=DEF[i].s;EX[i].r=DEF[i].r});applyCfg();if(split()){DAYS[S.sess.day].l.split(' ').forEach(function(t){var a=t.split(':'),x=EX[a[0]];if(!x.t){x.s=+a[1]||(a[0]==='peck'?2:3);x.r=12}});var c=S.cfg||{},d=S.sess.day;dlist(d).forEach(function(i){var x=EX[i],o=((c.dov||{})[d]||{})[i];if(!x||x.t)return;if(DAYS[d].l.split(' ').every(function(t){return t.split(':')[0]!==i})){x.r=12}if(o){if(o.s)x.s=o.s;if(o.r)x.r=o.r}});if(EX.pla&&((c.dov||{})[d]||{}).pla){var q=c.dov[d].pla;if(q.s)EX.pla.s=q.s;if(q.r)EX.pla.r=q.r}}}
+function today(){var a=split()?dlist(S.sess.day).filter(function(i){return EX[i]}):ROUTINE.slice();if(S.neck)a=a.filter(function(i){return ['hom','lat','crunch'].indexOf(i)<0});return a}
 function allIds(){return Object.keys(EX)}
 function refresh(){tune();var s=S.sess;s.order=today();store();home()}
 function setMode(m,d){var s=sess();s.mode=m;s.day=d==null?nextDay():d;refresh()}
@@ -209,7 +209,7 @@ function summ(){tstop();var k=dk(),n=0,v=0,pr=[];allIds().forEach(function(id){v
  var m=S.meta[k]||{},dur=m.t0&&m.t1?Math.max(1,Math.round((m.t1-m.t0)/60000)):0;
  var h='<h1>Resumen de hoy</h1><div class="cards">'+card(n,'ejercicios')+card(dur?dur+' min':'—','duración')+card(Math.round(v).toLocaleString('es-ES')+' kg','volumen total')+card(pr.length,'récords nuevos')+'</div>';
  if(pr.length)h+='<h2>Récords</h2><div class="box">'+pr.map(function(t){return '<div class="hi">'+esc(t)+'</div>'}).join('')+'</div>';
- h+='<button class="save" id="bks" style="margin:0 0 6px">📤 Guardar copia de seguridad ahora</button><button class="later" id="pg">📈 Ver mi progreso</button><button class="later" data-home="1">Volver a la lista</button>';app.innerHTML=h;window.scrollTo(0,0);
+ h+='<button class="save" id="bkf" style="margin:0 0 6px">💾 Guardar copia en el móvil</button><div class="msg" id="msg"></div><button class="later" id="pg">📈 Ver mi progreso</button><button class="later" data-home="1">Volver a la lista</button>';app.innerHTML=h;window.scrollTo(0,0);
  say('Rutina completada. Has hecho '+n+' ejercicios'+(dur?' en '+dur+' minutos':'')+(pr.length?', y has batido '+pr.length+(pr.length>1?' récords':' récord'):'')+'. Buen trabajo.')}
 function bwAdd(){var v=parseFloat(String(document.getElementById('bwv').value).replace(',','.'));if(!(v>20&&v<400))return;var k=dk(),b=S.body;if(b.length&&b[b.length-1].k===k)b[b.length-1].kg=v;else b.push({k:k,date:dl(),kg:v});store();prog()}
 var GS={i:0,n:3};
@@ -366,6 +366,17 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&ses
 app.addEventListener('change',function(e){if(e.target.id==='fi'&&e.target.files[0])photo(e.target.files[0]);else if(e.target.id==='bkfile'&&e.target.files[0]){var fr=new FileReader();fr.onload=function(){document.getElementById('bkt').value=fr.result;bkMsg('Archivo cargado. Pulsa "Restaurar con este texto".')};fr.readAsText(e.target.files[0])}});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+/* editor por días */
+function dlist(d){var c=S.cfg;return(c&&c.days&&c.days[d])||DAYS[d].l.split(' ').map(function(t){return t.split(':')[0]})}
+var HOLD=0;cfgDone=function(){if(HOLD)return;tune();sess().order=today();store();edit(1)};
+var _edit=edit;edit=function(keep){var y=keep?window.scrollY:0,c=cfgx(),O=c.order,sp=split();tune();if(sp)c.order=dlist(S.sess.day);try{_edit()}finally{c.order=O}
+if(sp){app.querySelector('h1').textContent='Editar: '+DAYS[S.sess.day].n;var r=document.getElementById('rec');if(r)r.remove()}
+app.insertAdjacentHTML('beforeend','<div style="position:sticky;bottom:0;padding:8px 0;background:var(--bg)"><button class="save" data-home="1" style="margin:0">✅ Aplicar y volver</button></div>');window.scrollTo(0,y)};
+var _ed=ed;ed=function(a,id){if(!split()){_ed(a,id);return}var c=cfgx(),d=S.sess.day,O=c.order,V=c.ov;c.days=c.days||{};c.dov=c.dov||{};c.order=dlist(d).slice();c.ov=c.dov[d]||{};HOLD=1;try{_ed(a,id)}finally{HOLD=0;c.days[d]=c.order;c.dov[d]=c.ov;c.order=O;c.ov=V}cfgDone()};
+/* v13: guardar y salir */
+var SNAP=null,_e13=edit;edit=function(keep){if(!keep&&SNAP===null)SNAP=JSON.stringify(cfgx());_e13(keep);var b=app.lastElementChild;b.innerHTML='<button class="save" id="edok" style="margin:0 0 6px">💾 Guardar y salir</button><button class="later" id="edno" style="margin:0;background:var(--bg)">Salir sin guardar</button>'};
+app.addEventListener('click',function(e){var t=e.target.closest('button');if(!t||SNAP===null)return;if(t.id==='edok'){SNAP=null;store();home()}else if(t.id==='edno'||t.dataset.home){e.stopImmediatePropagation();S.cfg=JSON.parse(SNAP);SNAP=null;tune();sess().order=today();store();home()}},true);
+var _h13=home;home=function(){_h13();app.insertAdjacentHTML('beforeend','<p class="tip" style="text-align:center">Versión 13</p>')};
 var PUB=1;
 var SYNC='';
 function d16(){if(S.d16||PUB)return;var k='2026-12-16',B={remo:[47.5,12,12,12],paj:[15,12,12,12],pec:[47.5,12,12,10],jalon:[50,12,12,12],hom:[20,10,10,8],bic:[20,10,10,8],pre:[70,12,12,12],abd:[50,10,10,10],femt:[42.5,10,10,10],ext:[42.5,10,10,10],crunch:[40,10,10,10]};
