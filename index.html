@@ -376,7 +376,7 @@ var _ed=ed;ed=function(a,id){if(!split()){_ed(a,id);return}var c=cfgx(),d=S.sess
 /* v13: guardar y salir */
 var SNAP=null,_e13=edit;edit=function(keep){if(!keep&&SNAP===null)SNAP=JSON.stringify(cfgx());_e13(keep);var b=app.lastElementChild;b.innerHTML='<button class="save" id="edok" style="margin:0 0 6px">💾 Guardar y salir</button><button class="later" id="edno" style="margin:0;background:var(--bg)">Salir sin guardar</button>'};
 app.addEventListener('click',function(e){var t=e.target.closest('button');if(!t||SNAP===null)return;if(t.id==='edok'){SNAP=null;store();home()}else if(t.id==='edno'||t.dataset.home){e.stopImmediatePropagation();S.cfg=JSON.parse(SNAP);SNAP=null;tune();sess().order=today();store();home()}},true);
-var _h13=home;home=function(){_h13();app.insertAdjacentHTML('beforeend','<p class="tip" style="text-align:center">Versión 16</p>')};
+var _h13=home;home=function(){_h13();app.insertAdjacentHTML('beforeend','<p class="tip" style="text-align:center">Versión 17</p>')};
 /* v14: sensaciones, orden, pulso y voz */
 var FEEL='',HR=[],BPM=0;
 var FL={ok:'✅ Bien',j:'😮‍💨 Muy justo',no:'❌ No terminé'};
@@ -397,7 +397,7 @@ async function pulso(){try{var d=await navigator.bluetooth.requestDevice({filter
 c.addEventListener('characteristicvaluechanged',function(ev){var v=ev.target.value,n=v.getUint8(0)&1?v.getUint16(1,true):v.getUint8(1);if(n){BPM=n;HR.push(n);badge('❤️ '+n)}});await c.startNotifications();d.addEventListener('gattserverdisconnected',function(){badge('❤️ desconectado')});badge('❤️ conectado')}catch(e){badge('❤️ no conectado')}}
 function badge(t){var b=document.getElementById('hrb');if(!b){b=document.createElement('div');b.id='hrb';b.style.cssText='position:fixed;right:10px;top:10px;z-index:20;background:#0d2b35;color:#fff;padding:6px 12px;border-radius:20px;font-weight:700';document.body.appendChild(b)}b.textContent=t}
 var _h14=home;home=function(){_h14();var h='<div class="box" style="margin-top:12px"><label class="l">Volumen de la voz</label><input type="range" id="vol" min="0.2" max="1" step="0.1" value="'+(S.vol||1)+'" style="width:100%"><button class="later" id="vtest">🔊 Probar voz</button>';
-if(navigator.bluetooth&&window.top===window)h+='<button class="later" id="hrc">❤️ Conectar pulsómetro</button>';app.insertAdjacentHTML('beforeend',h+'</div>')};
+app.insertAdjacentHTML('beforeend',h+'</div>')};
 app.addEventListener('input',function(e){if(e.target.id==='vol'){S.vol=+e.target.value;store()}});
 app.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;if(t.dataset.ef){FEEL=FEEL===t.dataset.ef?'':t.dataset.ef;[].forEach.call(t.parentNode.children,function(b){var on=b.dataset.ef===FEEL;b.style.background=on?'var(--ac)':'';b.style.color=on?'var(--acx)':''})}else if(t.id==='hrc')pulso();else if(t.id==='vtest'){var u=new SpeechSynthesisUtterance('Esta es la voz de tu entrenador. Sube ahora el volumen del móvil.');u.lang='es-ES';u.volume=S.vol||1;speechSynthesis.cancel();speechSynthesis.speak(u)}},true);
 /* v15: botón atrás del móvil */
