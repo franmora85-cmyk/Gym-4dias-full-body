@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e7c86">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="logo-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi rutina de gimnasio</title>
@@ -129,7 +129,7 @@ function sum(id){var l=S.log[id],x=EX[id];if(!l)return 'Sin registro todavía';
 var G={min:30},TM=null,TE=0,wl=null;
 function dl(){var d=new Date();return d.getDate()+'/'+(d.getMonth()+1)}
 function nk(w){return String(w).replace('.',',')}
-function say(t){if(S.voice===false||!sess().go||!window.speechSynthesis)return;try{var ss=window.speechSynthesis;ss.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=.95;var vs=ss.getVoices();for(var i=0;i<vs.length;i++){if(vs[i].lang&&vs[i].lang.indexOf('es')===0){u.voice=vs[i];break}}ss.speak(u)}catch(e){}}
+function say(t){if(S.voice===false||!sess().go||!window.speechSynthesis)return;try{var ss=window.speechSynthesis;ss.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=.95;u.volume=S.vol||1;var vs=ss.getVoices();for(var i=0;i<vs.length;i++){if(vs[i].lang&&vs[i].lang.indexOf('es')===0){u.voice=vs[i];break}}ss.speak(u)}catch(e){}}
 function awake(on){try{if(on&&navigator.wakeLock){navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}else if(!on&&wl){wl.release();wl=null}}catch(e){}}
 function tstop(){if(TM){clearInterval(TM);TM=null}}
 function tstart(sec){tstop();TE=Date.now()+sec*1000;var w=false;function tick(){var r=Math.max(0,Math.round((TE-Date.now())/1000)),e=document.getElementById('tm');if(e)e.textContent=Math.floor(r/60)+':'+('0'+r%60).slice(-2);if(r===60&&sec>150&&!w){w=true;say('Queda un minuto')}if(r<=0){tstop();buzz();say('Tiempo cumplido. Pulsa OK cuando quieras.');var b=document.getElementById('tms');if(b)b.textContent='Iniciar temporizador'}}tick();TM=setInterval(tick,500)}
@@ -142,7 +142,7 @@ function plan(id){var x=EX[id],l=S.log[id];
  var ws=l.sets.map(function(s){return s.w}),rs=l.sets.map(function(s){return s.r}),same=ws.every(function(w){return w===ws[0]}),lr=rs.length>1?rs.slice(0,-1).join(', ')+' y '+rs[rs.length-1]:rs[0];
  t+=' La última vez: '+lr+' repeticiones'+(same&&ws[0]?' con '+nk(ws[0])+' kilos':(ws[0]?', con '+ws.map(function(w){return nk(w)}).join(', ')+' kilos':''))+'.';
  t+=' Objetivo: '+x.r+' repeticiones en cada serie.';
- if(l.sets.every(function(s){return +s.r>=x.r&&+s.w>0}))t+=' Ya lo has conseguido: prueba con '+nk(+ws[ws.length-1]+2.5)+' kilos.';
+ if(!l.f&&l.sets.every(function(s){return +s.r>=x.r&&+s.w>0}))t+=' Ya lo has conseguido: prueba con '+nk(+ws[ws.length-1]+2.5)+' kilos.';
  return t+' Marca cada serie y pulsa OK al terminar.'}
 function guided(id){cur=id;tstop();var x=EX[id],l=S.log[id]||{},t=plan(id),h='<button class="back" data-home="1">‹ Lista</button><h1>'+x.n+'</h1><div class="big"><span>'+thumb(id)+'</span></div><div class="box say">'+esc(t)+'</div>';
  if(x.t==='c'){if(id==='cin'){G.min=split()?(DAYS[S.sess.day].n==='Pierna'?15:10):(+l.min||30);h+='<div class="chips" style="margin-top:12px">'+[10,15,20,25,30].map(function(m){return '<button data-gm="'+m+'">'+m+'</button>'}).join('')+'</div><p class="tip" style="margin:0 0 6px">Minutos de hoy: <b id="gmn">'+G.min+'</b></p>'}
@@ -176,7 +176,7 @@ function cal(ds){var y=CAL.y,m=CAL.m,off=(new Date(y,m,1).getDay()+6)%7,nd=new D
  for(i=1;i<=nd;i++){var k=y+'-'+p2(m+1)+'-'+p2(i),cl='dy'+(ds[k]?' on':'')+(k===tk?' td':'');h+=ds[k]?'<button class="'+cl+'" data-day="'+k+'">'+i+'</button>':'<div class="'+cl+'">'+i+'</div>'}
  return h+'</div><p class="tip" style="margin:8px 0 0">Toca un día en color para ver lo que hiciste.</p>'}
 function dayView(k){tstop();var d=new Date(k+'T12:00:00'),it=[],v=0;Object.keys(S.hist).forEach(function(id){S.hist[id].forEach(function(e){if(e.k===k)it.push({id:id,e:e})})});
- it.sort(function(a,b){var ia=ROUTINE.indexOf(a.id),ib=ROUTINE.indexOf(b.id);return (ia<0?99:ia)-(ib<0?99:ib)});
+ it.sort(function(a,b){var ia=ROUTINE.indexOf(a.id),ib=ROUTINE.indexOf(b.id);return (a.e.at||0)-(b.e.at||0)||(ia<0?99:ia)-(ib<0?99:ib)});
  it.forEach(function(o){v+=vol(o.e)});
  var m=S.meta[k]||{},dur=m.t0&&m.t1?Math.max(1,Math.round((m.t1-m.t0)/60000)):0;
  var h='<button class="back" id="pgb">‹ Calendario</button><h1 style="text-transform:capitalize">'+d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</h1><div class="cards">'+card(it.length,'ejercicios')+card(dur?dur+' min':'—','duración')+card(Math.round(v).toLocaleString('es-ES')+' kg','volumen total')+'</div>';
@@ -282,7 +282,7 @@ function dayBody(k,cards){var it=[],v=0;Object.keys(S.hist).forEach(function(id)
  it.forEach(function(o){var x=EX[o.id],e=o.e;h+='<div class="box" style="margin-top:8px"><b>'+esc(x?x.n:o.id)+'</b>';
   if(e.sets)h+=e.sets.map(function(s,i){return '<div class="tip" style="margin:3px 0">Serie '+(i+1)+': '+(+s.w?r1(+s.w)+' kg × ':'')+s.r+(x&&x.t==='t'?(o.id==='pla'?' s':' reps por lado'):'')+'</div>'}).join('');
   else h+='<div class="tip" style="margin:3px 0">'+e.min+' min'+(e.inc?', desnivel '+e.inc:'')+(e.kmh?', '+e.kmh+' km/h':'')+(e.res?', resistencia '+e.res:'')+'</div>';
-  h+='</div>'});return {h:h,v:v,n:it.length}}
+  h+=extra(e)+'</div>'});return {h:h,v:v,n:it.length}}
 function rpt(m){tstop();if(m)RM=m;var d=new Date(),long=function(x){return x.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'})},ks=Object.keys(dayset()).sort(),
  h='<div class="nopr"><button class="back" data-home="1">‹ Volver</button><div class="chips"><button data-rm="plan">Rutina de hoy</button><button data-rm="dia">Entreno hecho</button><button data-rm="sem">Semana</button></div><button class="save" id="prt" style="margin:0 0 6px">📄 Guardar como PDF / imprimir</button><p class="tip" style="margin:0 0 12px">En la pantalla de impresión elige "Guardar como PDF". Si no se abre, usa la versión instalada de la app.</p></div>';
  if(RM==='plan'){h+='<h1>Rutina de hoy</h1><p class="tip" style="margin-top:0">'+long(d)+'</p>';today().forEach(function(id,i){var x=EX[id],l=S.log[id];h+='<div class="box" style="margin-top:8px"><b>'+(i+1)+'. '+esc(x.n)+'</b><div class="tip" style="margin:2px 0">'+esc(MAQ[id]||'')+'</div><div style="margin:2px 0">'+(x.t==='c'?(id==='eli'?'5 min, resistencia 10':'Minutos según el tiempo, desnivel 9, 5 km/h'):x.s+' series × '+x.r+(x.t==='t'?(id==='pla'?' segundos':' por lado'):' repeticiones'))+'</div>'+(l&&x.t!=='c'?'<div class="tip" style="margin:2px 0">Última vez: '+esc(sum(id).replace(/^[^:]*:\s*/,''))+'</div><div class="hi" style="margin:2px 0">Objetivo: '+esc(goal(id))+'</div>':'')+'</div>'})}
@@ -333,7 +333,7 @@ function home(){cur=null;tstop();var s=sess();if(!s.mode){choose();return}tune()
 function detail(id){cur=id;var x=EX[id],l=S.log[id]||{},h='<button class="back" data-home="1">‹ Volver</button><h1>'+x.n+'</h1>';
  h+='<div class="big"><span id="bigico">'+thumb(id)+'</span><button class="photo" id="phb">Poner foto de la máquina</button></div><input type="file" accept="image/*" id="fi" hidden>';
  h+='<div class="box"><label class="l">Máquina</label><b>'+esc(MAQ[id])+'</b></div><p class="tip">'+esc(x.tip)+'</p>';
- if(S.log[id]){var hint='';if(x.t==='f'||!x.t){var ok=l.sets&&l.sets.length&&l.sets.every(function(s){return +s.r>=x.r&&+s.w>0});if(ok)hint=' Hiciste todas las repeticiones: prueba a subir peso.'}h+='<div class="box last">Última vez: '+esc(sum(id))+hint+'</div>'}
+ if(S.log[id]){var hint='';if(x.t==='f'||!x.t){var ok=l.sets&&l.sets.length&&l.sets.every(function(s){return +s.r>=x.r&&+s.w>0});if(ok&&!l.f)hint=' Hiciste todas las repeticiones: prueba a subir peso.'}h+='<div class="box last">Última vez: '+esc(sum(id))+hint+'</div>'}
  h+='<div class="box">';
  if(x.t==='c'){var d=x.def;if(id==='cin')h+='<div class="chips">'+[10,15,20,25,30].map(function(m){return '<button data-min="'+m+'">'+m+'</button>'}).join('')+'</div>';h+='<div class="sr c"><div><label class="l">Minutos</label><input id="f_min" type="number" inputmode="decimal" value="'+(l.min||d.min)+'"></div></div>';
   if(id==='cin')h+='<div class="sr c"><div><label class="l">Desnivel</label><input id="f_inc" type="number" inputmode="decimal" value="'+(l.inc||d.inc)+'"></div></div><div class="sr c"><div><label class="l">Velocidad (km/h)</label><input id="f_kmh" type="number" inputmode="decimal" value="'+(l.kmh||'')+'"></div></div>';
@@ -376,7 +376,35 @@ var _ed=ed;ed=function(a,id){if(!split()){_ed(a,id);return}var c=cfgx(),d=S.sess
 /* v13: guardar y salir */
 var SNAP=null,_e13=edit;edit=function(keep){if(!keep&&SNAP===null)SNAP=JSON.stringify(cfgx());_e13(keep);var b=app.lastElementChild;b.innerHTML='<button class="save" id="edok" style="margin:0 0 6px">💾 Guardar y salir</button><button class="later" id="edno" style="margin:0;background:var(--bg)">Salir sin guardar</button>'};
 app.addEventListener('click',function(e){var t=e.target.closest('button');if(!t||SNAP===null)return;if(t.id==='edok'){SNAP=null;store();home()}else if(t.id==='edno'||t.dataset.home){e.stopImmediatePropagation();S.cfg=JSON.parse(SNAP);SNAP=null;tune();sess().order=today();store();home()}},true);
-var _h13=home;home=function(){_h13();app.insertAdjacentHTML('beforeend','<p class="tip" style="text-align:center">Versión 13</p>')};
+var _h13=home;home=function(){_h13();app.insertAdjacentHTML('beforeend','<p class="tip" style="text-align:center">Versión 16</p>')};
+/* v14: sensaciones, orden, pulso y voz */
+var FEEL='',HR=[],BPM=0;
+var FL={ok:'✅ Bien',j:'😮‍💨 Muy justo',no:'❌ No terminé'};
+function adv(id){var l=S.log[id],x=EX[id];if(!l||!l.f||x.t==='c'||!l.sets)return '';var w=+l.sets[l.sets.length-1].w,all=l.sets.every(function(s){return +s.r>=x.r}),k=function(n){return w?' '+String(r1(n)).replace('.',',')+' kilos':' el mismo nivel'};
+if(l.f==='no')return 'La última vez no pudiste terminar. '+(w?'Baja a'+k(Math.max(0,w-2.5))+' o haz menos repeticiones.':'Haz menos repeticiones.');
+if(l.f==='j')return 'La última vez fue muy justo. Repite con'+k(w)+' hasta que vaya más suelto.';
+return all&&w&&x.t!=='t'?'Terminaste bien: sube a'+k(w+2.5)+'.':'Terminaste bien: mantén'+k(w)+' e intenta alguna repetición más.'}
+var _goal=goal;goal=function(id){return adv(id)||_goal(id)};
+var _plan=plan;plan=function(id){return (adv(id)?adv(id)+' ':'')+_plan(id)};
+function feelUI(id,before){var a=S.hist[id]||[],e=a[a.length-1];FEEL=e&&e.k===dk()&&e.f||'';if(EX[id].t==='c')return;var b=document.getElementById(before),m=adv(id);if(!b)return;
+if(m&&!(e&&e.k===dk()))app.querySelector('h1').insertAdjacentHTML('afterend','<div class="box last">'+m+'</div>');
+b.insertAdjacentHTML('beforebegin','<label class="l">¿Cómo ha ido?</label><div class="chips">'+Object.keys(FL).map(function(f){return '<button data-ef="'+f+'"'+(FEEL===f?' style="background:var(--ac);color:var(--acx)"':'')+'>'+FL[f]+'</button>'}).join('')+'</div>')}
+var _det=detail;detail=function(id){_det(id);feelUI(id,'sv')};
+var _gui=guided;guided=function(id){_gui(id);feelUI(id,'ok')};
+var _add=addHist;addHist=function(id,rec){var p=(S.hist[id]||[]).slice(-1)[0],at=p&&p.k===dk()&&p.at||Date.now(),hr=p&&p.k===dk()&&p.hr;rec.f=FEEL;if(HR.length)hr=[Math.round(HR.reduce(function(a,b){return a+b},0)/HR.length),Math.max.apply(null,HR)];HR=[];_add(id,rec);var e=S.hist[id][S.hist[id].length-1];e.at=at;if(hr)e.hr=hr};
+function extra(e){return (e.f?'<div class="tip" style="margin:3px 0"><b>'+FL[e.f]+'</b></div>':'')+(e.note?'<div class="tip" style="margin:3px 0">📝 '+esc(e.note)+'</div>':'')+(e.hr?'<div class="tip" style="margin:3px 0">❤️ Pulso medio '+e.hr[0]+', máximo '+e.hr[1]+'</div>':'')}
+async function pulso(){try{var d=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}]}),g=await d.gatt.connect(),c=await(await g.getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
+c.addEventListener('characteristicvaluechanged',function(ev){var v=ev.target.value,n=v.getUint8(0)&1?v.getUint16(1,true):v.getUint8(1);if(n){BPM=n;HR.push(n);badge('❤️ '+n)}});await c.startNotifications();d.addEventListener('gattserverdisconnected',function(){badge('❤️ desconectado')});badge('❤️ conectado')}catch(e){badge('❤️ no conectado')}}
+function badge(t){var b=document.getElementById('hrb');if(!b){b=document.createElement('div');b.id='hrb';b.style.cssText='position:fixed;right:10px;top:10px;z-index:20;background:#0d2b35;color:#fff;padding:6px 12px;border-radius:20px;font-weight:700';document.body.appendChild(b)}b.textContent=t}
+var _h14=home;home=function(){_h14();var h='<div class="box" style="margin-top:12px"><label class="l">Volumen de la voz</label><input type="range" id="vol" min="0.2" max="1" step="0.1" value="'+(S.vol||1)+'" style="width:100%"><button class="later" id="vtest">🔊 Probar voz</button>';
+if(navigator.bluetooth&&window.top===window)h+='<button class="later" id="hrc">❤️ Conectar pulsómetro</button>';app.insertAdjacentHTML('beforeend',h+'</div>')};
+app.addEventListener('input',function(e){if(e.target.id==='vol'){S.vol=+e.target.value;store()}});
+app.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;if(t.dataset.ef){FEEL=FEEL===t.dataset.ef?'':t.dataset.ef;[].forEach.call(t.parentNode.children,function(b){var on=b.dataset.ef===FEEL;b.style.background=on?'var(--ac)':'';b.style.color=on?'var(--acx)':''})}else if(t.id==='hrc')pulso();else if(t.id==='vtest'){var u=new SpeechSynthesisUtterance('Esta es la voz de tu entrenador. Sube ahora el volumen del móvil.');u.lang='es-ES';u.volume=S.vol||1;speechSynthesis.cancel();speechSynthesis.speak(u)}},true);
+/* v15: botón atrás del móvil */
+var PUSHED=false;
+function atHome(){return !!app.querySelector('.hero')}
+new MutationObserver(function(){if(!atHome()&&!PUSHED){history.pushState({r:1},'');PUSHED=true}}).observe(app,{childList:true});
+window.addEventListener('popstate',function(){PUSHED=false;if(atHome()){history.back();return}var b=app.querySelector('button.back');if(b)b.click();else home()});
 var PUB=1;
 var SYNC='';
 function d16(){if(S.d16||PUB)return;var k='2026-12-16',B={remo:[47.5,12,12,12],paj:[15,12,12,12],pec:[47.5,12,12,10],jalon:[50,12,12,12],hom:[20,10,10,8],bic:[20,10,10,8],pre:[70,12,12,12],abd:[50,10,10,10],femt:[42.5,10,10,10],ext:[42.5,10,10,10],crunch:[40,10,10,10]};
